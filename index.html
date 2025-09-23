@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экспресс-карточки</title>
+    <link rel="icon" type="image/png" href="https://github.com/nauka-explain.png">
+    <style>
+        :root {
+            --bg-color: #e0e0e0;
+            --text-color: #000000;
+            --accent-color: #007bff;
+            --button-bg: #d0d0d0;
+            --button-text: #000000;
+            --footer-color: #888888;
+            --red: #ff0000;
+            --yellow: #ffff00;
+            --dark-green: #008000;
+            --blue: #007bff;
+            --disabled-bg: #a0a0a0;
+        }
+
+        body.dark-theme {
+            --bg-color: #1e1e1e;
+            --text-color: #ffffff;
+            --button-bg: #333333;
+            --button-text: #ffffff;
+            --footer-color: #bbbbbb;
+            --disabled-bg: #666666;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            transition: background-color 0.3s, color 0.3s;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .input-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .input-section div {
+            width: 48%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .paste-label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            white-space: nowrap;
+        }
+
+        button {
+            padding: 10px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #pasteTermsBtn, #pasteDefsBtn {
+            background-color: var(--accent-color);
+            color: white;
+            width: 200px;
+            height: 120px;
+            margin-top: 0;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        #pasteTermsBtn:hover, #pasteDefsBtn:hover {
+            background-color: #0056b3;
+        }
+
+        .count {
+            margin-top: 5px;
+        }
+
+        .mode-btn {
+            background-color: var(--button-bg);
+            color: var(--button-text);
+        }
+
+        .mode-btn:enabled {
+            background-color: var(--blue);
+        }
+
+        .mode-btn:disabled {
+            background-color: var(--disabled-bg);
+            cursor: default;
+        }
+
+        #quizContainer {
+            display: none;
+            text-align: center;
+        }
+
+        #progressContainer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        #progress {
+            font-size: 18px;
+            line-height: 40px;
+        }
+
+        #stopBtn {
+            background-color: var(--blue);
+            color: white;
+            width: 40px;
+            height: 40px;
+            font-size: 28px;
+            line-height: 40px;
+            padding: 0;
+            border-radius: 5px;
+        }
+
+        #question {
+            font-size: 24px;
+            margin: 20px 0;
+            min-height: 60px;
+        }
+
+        #answer {
+            display: none;
+            font-size: 18px;
+            margin: 20px 0;
+            min-height: 60px;
+        }
+
+        #actionContainer {
+            width: 294px;
+            height: 40px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+        }
+
+        #showAnswerBtn {
+            background-color: var(--accent-color);
+            color: white;
+            width: 294px;
+            height: 40px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        #rating {
+            display: none;
+            width: 294px;
+            height: 40px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .rating-btn {
+            width: 98px;
+            height: 40px;
+            border: none;
+            margin: 0;
+            font-size: 14px;
+            color: black;
+            cursor: pointer;
+        }
+
+        #redBtn {
+            background-color: var(--red);
+            border-radius: 5px 0 0 5px;
+        }
+
+        #yellowBtn {
+            background-color: var(--yellow);
+            border-radius: 0;
+        }
+
+        #greenBtn {
+            background-color: var(--dark-green);
+            border-radius: 0 5px 5px 0;
+        }
+
+        #results {
+            display: none;
+            margin-top: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--button-bg);
+            color: #000000;
+        }
+
+        .theme-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            margin-top: 95px; /* Increased from 70px to 95px to add 25px spacing */
+        }
+
+        .theme-toggle label {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background-color: var(--button-bg);
+            transition: background-color 0.3s;
+        }
+
+        .dark-theme .theme-toggle label {
+            background-color: #444;
+        }
+
+        .theme-toggle .slider {
+            width: 40px;
+            height: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        .theme-toggle .slider::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background-color: #666;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        #theme-toggle:checked + .slider::before {
+            transform: translateX(20px);
+        }
+
+        .dark-theme .theme-toggle .slider::before {
+            background-color: #bbb;
+        }
+
+        .theme-toggle input {
+            display: none;
+        }
+
+        footer {
+            position: absolute;
+            top: 80px; /* Decreased from 95px to 80px to raise footer by 15px */
+            width: 100%;
+            text-align: center;
+            font-style: italic;
+            color: var(--footer-color);
+            font-size: 14px;
+        }
+
+        footer a {
+            color: #00b7eb;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .result-buttons {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .result-btn {
+            background-color: var(--blue);
+            color: white;
+        }
+
+        #inputContainer, #quizContainer, #results {
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <h1>Экспресс-карточки</h1>
+    <footer>
+        Программа подготовлена специально для телеграм-канала <a href="https://t.me/nauka_explain">Поясни за науку</a><br>
+        При создании использовался ИИ. Перед использованием вы соглашаетесь <a href="https://t.me/nauka_explain/31">с этими правилами</a>
+    </footer>
+    <div class="theme-toggle">
+        <label>
+            <span>☀️</span>
+            <input type="checkbox" id="theme-toggle">
+            <span class="slider"></span>
+            <span>🌙</span>
+        </label>
+    </div>
+
+    <div id="inputContainer">
+        <div class="input-section">
+            <div>
+                <div class="paste-label">Вопросы / Иностранные слова / Термины</div>
+                <button id="pasteTermsBtn">Вставить<br>Лицевая сторона</button>
+                <div id="termsCount" class="count">Кол-во строк: 0</div>
+            </div>
+            <div>
+                <div class="paste-label">Ответы / Переводы / Определения</div>
+                <button id="pasteDefsBtn">Вставить<br>Обратная сторона</button>
+                <div id="defsCount" class="count">Кол-во строк: 0</div>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <p>Выберите нужную последовательность, количество строк в списках должно совпадать</p>
+            <button id="forwardBtn" class="mode-btn" disabled>Прямая</button>
+            <button id="reverseBtn" class="mode-btn" disabled>Обратная</button>
+            <button id="randomBtn" class="mode-btn" disabled>Случайная</button>
+        </div>
+    </div>
+
+    <div id="quizContainer">
+        <div id="progressContainer">
+            <div id="progress"></div>
+            <div id="actionContainer">
+                <button id="showAnswerBtn">Показать ответ</button>
+                <div id="rating" style="display: none;">
+                    <button id="redBtn" class="rating-btn">Плохо</button>
+                    <button id="yellowBtn" class="rating-btn">Средне</button>
+                    <button id="greenBtn" class="rating-btn">Хорошо</button>
+                </div>
+            </div>
+            <button id="stopBtn">⏸</button>
+        </div>
+        <div id="question"></div>
+        <div id="answer"></div>
+    </div>
+
+    <div id="results">
+        <div class="result-buttons">
+            <button id="restartBtn" class="mode-btn result-btn">Еще раз</button>
+            <button id="menuBtn" class="mode-btn result-btn">Стартовое меню</button>
+        </div>
+        <h2>Результаты</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th id="redHeader" style="background-color: var(--red);"></th>
+                    <th id="yellowHeader" style="background-color: var(--yellow);"></th>
+                    <th id="greenHeader" style="background-color: var(--dark-green);"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="redList"></td>
+                    <td id="yellowList"></td>
+                    <td id="greenList"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let terms = [];
+        let definitions = [];
+        let questions = [];
+        let currentIndex = 0;
+        let red = [];
+        let yellow = [];
+        let green = [];
+        let mode = '';
+
+        const pasteTermsBtn = document.getElementById('pasteTermsBtn');
+        const pasteDefsBtn = document.getElementById('pasteDefsBtn');
+        const termsCount = document.getElementById('termsCount');
+        const defsCount = document.getElementById('defsCount');
+        const forwardBtn = document.getElementById('forwardBtn');
+        const reverseBtn = document.getElementById('reverseBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const inputContainer = document.getElementById('inputContainer');
+        const quizContainer = document.getElementById('quizContainer');
+        const progress = document.getElementById('progress');
+        const stopBtn = document.getElementById('stopBtn');
+        const question = document.getElementById('question');
+        const showAnswerBtn = document.getElementById('showAnswerBtn');
+        const answer = document.getElementById('answer');
+        const rating = document.getElementById('rating');
+        const redBtn = document.getElementById('redBtn');
+        const yellowBtn = document.getElementById('yellowBtn');
+        const greenBtn = document.getElementById('greenBtn');
+        const results = document.getElementById('results');
+        const redList = document.getElementById('redList');
+        const yellowList = document.getElementById('yellowList');
+        const greenList = document.getElementById('greenList');
+        const redHeader = document.getElementById('redHeader');
+        const yellowHeader = document.getElementById('yellowHeader');
+        const greenHeader = document.getElementById('greenHeader');
+        const restartBtn = document.getElementById('restartBtn');
+        const menuBtn = document.getElementById('menuBtn');
+        const themeToggle = document.getElementById('theme-toggle');
+
+        // Set default theme based on browser preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.classList.remove('light-theme');
+            document.body.classList.add('dark-theme');
+            themeToggle.checked = true;
+        }
+
+        // Toggle theme on checkbox change
+        themeToggle.addEventListener('change', () => {
+            document.body.classList.toggle('light-theme');
+            document.body.classList.toggle('dark-theme');
+        });
+
+        function updateButtons() {
+            const isValid = terms.length > 0 && definitions.length > 0 && terms.length === definitions.length;
+            forwardBtn.disabled = !isValid;
+            reverseBtn.disabled = !isValid;
+            randomBtn.disabled = !isValid;
+        }
+
+        pasteTermsBtn.addEventListener('click', () => {
+            navigator.permissions.query({ name: 'clipboard-read' }).then(permissionStatus => {
+                if (permissionStatus.state === 'granted' || permissionStatus.state === 'prompt') {
+                    navigator.clipboard.readText().then(text => {
+                        terms = text.trim().split('\n').filter(line => line.trim() !== '');
+                        termsCount.textContent = `Кол-во строк: ${terms.length}`;
+                        updateButtons();
+                    }).catch(err => {
+                        console.error('Ошибка при вставке терминов:', err);
+                    });
+                }
+            });
+        });
+
+        pasteDefsBtn.addEventListener('click', () => {
+            navigator.permissions.query({ name: 'clipboard-read' }).then(permissionStatus => {
+                if (permissionStatus.state === 'granted' || permissionStatus.state === 'prompt') {
+                    navigator.clipboard.readText().then(text => {
+                        definitions = text.trim().split('\n').filter(line => line.trim() !== '');
+                        defsCount.textContent = `Кол-во строк: ${definitions.length}`;
+                        updateButtons();
+                    }).catch(err => {
+                        console.error('Ошибка при вставке определений:', err);
+                    });
+                }
+            });
+        });
+
+        function startQuiz(selectedMode) {
+            mode = selectedMode;
+            questions = terms.map((term, i) => ({ term, def: definitions[i] }));
+
+            if (mode === 'reverse') {
+                questions.reverse();
+            } else if (mode === 'random') {
+                questions = questions.sort(() => Math.random() - 0.5);
+            }
+
+            inputContainer.style.display = 'none';
+            quizContainer.style.display = 'block';
+            results.style.display = 'none';
+
+            currentIndex = 0;
+            red = [];
+            yellow = [];
+            green = [];
+
+            showNextQuestion();
+        }
+
+        forwardBtn.addEventListener('click', () => startQuiz('forward'));
+        reverseBtn.addEventListener('click', () => startQuiz('reverse'));
+        randomBtn.addEventListener('click', () => startQuiz('random'));
+
+        showAnswerBtn.addEventListener('click', () => {
+            answer.textContent = questions[currentIndex].def;
+            answer.style.display = 'block';
+            showAnswerBtn.style.display = 'none';
+            rating.style.display = 'flex';
+        });
+
+        function rate(color) {
+            const q = questions[currentIndex].term;
+            if (color === 'red') red.push(q);
+            else if (color === 'yellow') yellow.push(q);
+            else if (color === 'green') green.push(q);
+
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                showNextQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        redBtn.addEventListener('click', () => rate('red'));
+        yellowBtn.addEventListener('click', () => rate('yellow'));
+        greenBtn.addEventListener('click', () => rate('green'));
+
+        stopBtn.addEventListener('click', () => showResults());
+
+        restartBtn.addEventListener('click', () => startQuiz(mode));
+
+        menuBtn.addEventListener('click', () => {
+            quizContainer.style.display = 'none';
+            results.style.display = 'none';
+            inputContainer.style.display = 'block';
+            terms = [];
+            definitions = [];
+            termsCount.textContent = 'Кол-во строк: 0';
+            defsCount.textContent = 'Кол-во строк: 0';
+            updateButtons();
+        });
+
+        function showNextQuestion() {
+            progress.textContent = `${currentIndex + 1}/${questions.length}`;
+            question.textContent = questions[currentIndex].term;
+            answer.style.display = 'none';
+            showAnswerBtn.style.display = 'block';
+            rating.style.display = 'none';
+        }
+
+        function showResults() {
+            quizContainer.style.display = 'none';
+            results.style.display = 'block';
+            inputContainer.style.display = 'none';
+
+            const total = questions.length;
+            const redCount = red.length;
+            const yellowCount = yellow.length;
+            const greenCount = green.length;
+
+            redHeader.textContent = `Слабые: ${redCount} шт. ${Math.round((redCount / total) * 100)}%`;
+            yellowHeader.textContent = `Средние: ${yellowCount} шт. ${Math.round((yellowCount / total) * 100)}%`;
+            greenHeader.textContent = `Хорошие: ${greenCount} шт. ${Math.round((greenCount / total) * 100)}%`;
+
+            redList.innerHTML = red.join('<br>');
+            yellowList.innerHTML = yellow.join('<br>');
+            greenList.innerHTML = green.join('<br>');
+        }
+    </script>
+</body>
+</html>
