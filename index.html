@@ -18,6 +18,7 @@
             --dark-green: #008000;
             --blue: #007bff;
             --disabled-bg: #a0a0a0;
+            --inner-bg: #ffffff;
         }
 
         body.dark-theme {
@@ -27,6 +28,7 @@
             --button-text: #ffffff;
             --footer-color: #bbbbbb;
             --disabled-bg: #666666;
+            --inner-bg: #2e2e2e;
         }
 
         body {
@@ -83,6 +85,9 @@
             margin-top: 0;
             text-align: center;
             line-height: 1.2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         #pasteTermsBtn:hover, #pasteDefsBtn:hover {
@@ -94,16 +99,13 @@
         }
 
         .mode-btn {
-            background-color: var(--button-bg);
-            color: var(--button-text);
-        }
-
-        .mode-btn:enabled {
             background-color: var(--blue);
+            color: white;
         }
 
         .mode-btn:disabled {
             background-color: var(--disabled-bg);
+            color: white;
             cursor: default;
         }
 
@@ -212,6 +214,7 @@
             border: 1px solid #ccc;
             padding: 10px;
             text-align: left;
+            color: var(--text-color);
         }
 
         th {
@@ -223,7 +226,7 @@
             display: flex;
             justify-content: center;
             margin-bottom: 20px;
-            margin-top: 95px; /* Increased from 70px to 95px to add 25px spacing */
+            margin-top: 95px;
         }
 
         .theme-toggle label {
@@ -275,7 +278,7 @@
 
         footer {
             position: absolute;
-            top: 80px; /* Decreased from 95px to 80px to raise footer by 15px */
+            top: 80px;
             width: 100%;
             text-align: center;
             font-style: italic;
@@ -305,6 +308,41 @@
         #inputContainer, #quizContainer, #results {
             margin-top: 40px;
         }
+
+        .sequence-section {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .inner-container {
+            background-color: var(--inner-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-message {
+            display: none;
+            text-align: center;
+            font-size: 18px;
+            margin-top: 180px;
+            background-color: var(--inner-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            max-width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media only screen and (max-width: 1024px) {
+            #inputContainer, #quizContainer, #results, .theme-toggle, .inner-container {
+                display: none;
+            }
+            .mobile-message {
+                display: block;
+            }
+        }
     </style>
 </head>
 <body class="light-theme">
@@ -313,6 +351,9 @@
         Программа подготовлена специально для телеграм-канала <a href="https://t.me/nauka_explain">Поясни за науку</a><br>
         При создании использовался ИИ. Перед использованием вы соглашаетесь <a href="https://t.me/nauka_explain/31">с этими правилами</a>
     </footer>
+    <div class="mobile-message">
+        🚧 Эта страница работает корректно только на декстопной версии
+    </div>
     <div class="theme-toggle">
         <label>
             <span>☀️</span>
@@ -322,73 +363,78 @@
         </label>
     </div>
 
-    <div id="inputContainer">
-        <div class="input-section">
-            <div>
-                <div class="paste-label">Вопросы / Иностранные слова / Термины</div>
-                <button id="pasteTermsBtn">Вставить<br>Лицевая сторона</button>
-                <div id="termsCount" class="count">Кол-во строк: 0</div>
-            </div>
-            <div>
-                <div class="paste-label">Ответы / Переводы / Определения</div>
-                <button id="pasteDefsBtn">Вставить<br>Обратная сторона</button>
-                <div id="defsCount" class="count">Кол-во строк: 0</div>
-            </div>
-        </div>
-
-        <div style="text-align: center;">
-            <p>Выберите нужную последовательность, количество строк в списках должно совпадать</p>
-            <button id="forwardBtn" class="mode-btn" disabled>Прямая</button>
-            <button id="reverseBtn" class="mode-btn" disabled>Обратная</button>
-            <button id="randomBtn" class="mode-btn" disabled>Случайная</button>
-        </div>
-    </div>
-
-    <div id="quizContainer">
-        <div id="progressContainer">
-            <div id="progress"></div>
-            <div id="actionContainer">
-                <button id="showAnswerBtn">Показать ответ</button>
-                <div id="rating" style="display: none;">
-                    <button id="redBtn" class="rating-btn">Плохо</button>
-                    <button id="yellowBtn" class="rating-btn">Средне</button>
-                    <button id="greenBtn" class="rating-btn">Хорошо</button>
+    <div class="inner-container">
+        <div id="inputContainer">
+            <div class="input-section">
+                <div>
+                    <div class="paste-label">Вопросы / Иностранные слова / Термины</div>
+                    <button id="pasteTermsBtn">Вставить<br><br>Лицевая сторона</button>
+                    <div id="termsCount" class="count">Кол-во строк: 0</div>
+                </div>
+                <div>
+                    <div class="paste-label">Ответы / Переводы / Определения</div>
+                    <button id="pasteDefsBtn">Вставить<br><br>Обратная сторона</button>
+                    <div id="defsCount" class="count">Кол-во строк: 0</div>
                 </div>
             </div>
-            <button id="stopBtn">⏸</button>
-        </div>
-        <div id="question"></div>
-        <div id="answer"></div>
-    </div>
 
-    <div id="results">
-        <div class="result-buttons">
-            <button id="restartBtn" class="mode-btn result-btn">Еще раз</button>
-            <button id="menuBtn" class="mode-btn result-btn">Стартовое меню</button>
+            <div class="sequence-section">
+                <p>Выберите последовательность, число строк в списках должно совпадать и быть больше нуля</p>
+                <button id="forwardBtn" class="mode-btn" disabled>Прямая</button>
+                <button id="reverseBtn" class="mode-btn" disabled>Обратная</button>
+                <button id="randomBtn" class="mode-btn" disabled>Случайная</button>
+            </div>
         </div>
-        <h2>Результаты</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th id="redHeader" style="background-color: var(--red);"></th>
-                    <th id="yellowHeader" style="background-color: var(--yellow);"></th>
-                    <th id="greenHeader" style="background-color: var(--dark-green);"></th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td id="redList"></td>
-                    <td id="yellowList"></td>
-                    <td id="greenList"></td>
-                </tr>
-            </tbody>
-        </table>
+
+        <div id="quizContainer">
+            <div id="progressContainer">
+                <div id="progress"></div>
+                <div id="actionContainer">
+                    <button id="showAnswerBtn">Показать ответ</button>
+                    <div id="rating" style="display: none;">
+                        <button id="redBtn" class="rating-btn">Плохо</button>
+                        <button id="yellowBtn" class="rating-btn">Средне</button>
+                        <button id="greenBtn" class="rating-btn">Хорошо</button>
+                    </div>
+                </div>
+                <button id="stopBtn">⏸</button>
+            </div>
+            <div id="question"></div>
+            <div id="answer"></div>
+        </div>
+
+        <div id="results">
+            <div class="result-buttons">
+                <button id="repeatWeakBtn" class="mode-btn result-btn">Повтор слабых</button>
+                <button id="repeatWeakMediumBtn" class="mode-btn result-btn">Повтор слабых и средних</button>
+                <button id="repeatAllBtn" class="mode-btn result-btn">Повтор всех</button>
+                <button id="menuBtn" class="mode-btn result-btn">Стартовое меню</button>
+            </div>
+            <h2>Результаты</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th id="redHeader" style="background-color: var(--red);"></th>
+                        <th id="yellowHeader" style="background-color: var(--yellow);"></th>
+                        <th id="greenHeader" style="background-color: var(--dark-green);"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="redList"></td>
+                        <td id="yellowList"></td>
+                        <td id="greenList"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <script>
         let terms = [];
         let definitions = [];
         let questions = [];
+        let originalQuestions = [];
         let currentIndex = 0;
         let red = [];
         let yellow = [];
@@ -420,9 +466,26 @@
         const redHeader = document.getElementById('redHeader');
         const yellowHeader = document.getElementById('yellowHeader');
         const greenHeader = document.getElementById('greenHeader');
-        const restartBtn = document.getElementById('restartBtn');
+        const repeatWeakBtn = document.getElementById('repeatWeakBtn');
+        const repeatWeakMediumBtn = document.getElementById('repeatWeakMediumBtn');
+        const repeatAllBtn = document.getElementById('repeatAllBtn');
         const menuBtn = document.getElementById('menuBtn');
         const themeToggle = document.getElementById('theme-toggle');
+
+        // Load saved terms and definitions from localStorage
+        window.addEventListener('load', () => {
+            const savedTerms = localStorage.getItem('savedTerms');
+            const savedDefs = localStorage.getItem('savedDefs');
+            if (savedTerms) {
+                terms = savedTerms.split('\n').filter(line => line.trim() !== '');
+                termsCount.textContent = `Кол-во строк: ${terms.length}`;
+            }
+            if (savedDefs) {
+                definitions = savedDefs.split('\n').filter(line => line.trim() !== '');
+                defsCount.textContent = `Кол-во строк: ${definitions.length}`;
+            }
+            updateButtons();
+        });
 
         // Set default theme based on browser preference
         if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -450,6 +513,11 @@
                     navigator.clipboard.readText().then(text => {
                         terms = text.trim().split('\n').filter(line => line.trim() !== '');
                         termsCount.textContent = `Кол-во строк: ${terms.length}`;
+                        localStorage.setItem('savedTerms', terms.join('\n'));
+                        originalQuestions = [];
+                        red = [];
+                        yellow = [];
+                        green = [];
                         updateButtons();
                     }).catch(err => {
                         console.error('Ошибка при вставке терминов:', err);
@@ -464,6 +532,11 @@
                     navigator.clipboard.readText().then(text => {
                         definitions = text.trim().split('\n').filter(line => line.trim() !== '');
                         defsCount.textContent = `Кол-во строк: ${definitions.length}`;
+                        localStorage.setItem('savedDefs', definitions.join('\n'));
+                        originalQuestions = [];
+                        red = [];
+                        yellow = [];
+                        green = [];
                         updateButtons();
                     }).catch(err => {
                         console.error('Ошибка при вставке определений:', err);
@@ -472,9 +545,18 @@
             });
         });
 
-        function startQuiz(selectedMode) {
+        function startQuiz(selectedMode, filter = 'all') {
             mode = selectedMode;
-            questions = terms.map((term, i) => ({ term, def: definitions[i] }));
+            if (!originalQuestions.length) {
+                originalQuestions = terms.map((term, i) => ({ term, def: definitions[i] }));
+            }
+            questions = [...originalQuestions];
+
+            if (filter === 'weak') {
+                questions = questions.filter(q => red.includes(q.term));
+            } else if (filter === 'weakMedium') {
+                questions = questions.filter(q => red.includes(q.term) || yellow.includes(q.term));
+            }
 
             if (mode === 'reverse') {
                 questions.reverse();
@@ -487,10 +569,6 @@
             results.style.display = 'none';
 
             currentIndex = 0;
-            red = [];
-            yellow = [];
-            green = [];
-
             showNextQuestion();
         }
 
@@ -505,12 +583,18 @@
             rating.style.display = 'flex';
         });
 
-        function rate(color) {
-            const q = questions[currentIndex].term;
+        function updateRating(q, color) {
+            red = red.filter(t => t !== q);
+            yellow = yellow.filter(t => t !== q);
+            green = green.filter(t => t !== q);
             if (color === 'red') red.push(q);
             else if (color === 'yellow') yellow.push(q);
             else if (color === 'green') green.push(q);
+        }
 
+        function rate(color) {
+            const q = questions[currentIndex].term;
+            updateRating(q, color);
             currentIndex++;
             if (currentIndex < questions.length) {
                 showNextQuestion();
@@ -523,18 +607,26 @@
         yellowBtn.addEventListener('click', () => rate('yellow'));
         greenBtn.addEventListener('click', () => rate('green'));
 
-        stopBtn.addEventListener('click', () => showResults());
+        stopBtn.addEventListener('click', () => {
+            for (let i = currentIndex; i < questions.length; i++) {
+                const q = questions[i].term;
+                updateRating(q, 'green');
+            }
+            showResults();
+        });
 
-        restartBtn.addEventListener('click', () => startQuiz(mode));
+        repeatWeakBtn.addEventListener('click', () => startQuiz(mode, 'weak'));
+        repeatWeakMediumBtn.addEventListener('click', () => startQuiz(mode, 'weakMedium'));
+        repeatAllBtn.addEventListener('click', () => startQuiz(mode, 'all'));
 
         menuBtn.addEventListener('click', () => {
             quizContainer.style.display = 'none';
             results.style.display = 'none';
             inputContainer.style.display = 'block';
-            terms = [];
-            definitions = [];
-            termsCount.textContent = 'Кол-во строк: 0';
-            defsCount.textContent = 'Кол-во строк: 0';
+            red = [];
+            yellow = [];
+            green = [];
+            originalQuestions = [];
             updateButtons();
         });
 
@@ -551,7 +643,7 @@
             results.style.display = 'block';
             inputContainer.style.display = 'none';
 
-            const total = questions.length;
+            const total = originalQuestions.length;
             const redCount = red.length;
             const yellowCount = yellow.length;
             const greenCount = green.length;
@@ -563,6 +655,9 @@
             redList.innerHTML = red.join('<br>');
             yellowList.innerHTML = yellow.join('<br>');
             greenList.innerHTML = green.join('<br>');
+
+            repeatWeakBtn.disabled = redCount === 0;
+            repeatWeakMediumBtn.disabled = (redCount === 0 && yellowCount === 0);
         }
     </script>
 </body>
